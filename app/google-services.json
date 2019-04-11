@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "294670022228",
+    "firebase_url": "https://socialcampus-7c0ad.firebaseio.com",
+    "project_id": "socialcampus-7c0ad",
+    "storage_bucket": "socialcampus-7c0ad.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:294670022228:android:48295b85dd23f184",
+        "android_client_info": {
+          "package_name": "com.socialcampus.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "294670022228-qq42b40d91g8cq9dk852mj97csb7rp0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCS4uUKf0-wbnv7dQmqfJT6hd7iX5M3Pfs"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 1,
+          "other_platform_oauth_client": []
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
