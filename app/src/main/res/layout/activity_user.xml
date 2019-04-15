@@ -9,6 +9,26 @@
     android:paddingTop="@dimen/activity_vertical_margin"
     tools:context="com.socialcampus.android.Users"
     android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="51dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/usersButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Users" />
+
+        <Button
+            android:id="@+id/hubsButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:onClick="loadHubs"
+            android:text="Hubs" />
+    </LinearLayout>
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,7 +36,9 @@
         android:id="@+id/noUsersText"
         android:visibility="gone"/>
     <ListView
+        android:id="@+id/usersList"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/usersList"/>
+        android:layout_height="651dp" />
+
+
 </LinearLayout>
