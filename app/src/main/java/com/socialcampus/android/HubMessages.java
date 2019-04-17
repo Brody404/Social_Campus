@@ -1,96 +1,146 @@
 package com.socialcampus.android;
 
-import android.app.ProgressDialog;
-import android.content.Intent;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.ListView;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
-import org.json.JSONException;
-import org.json.JSONObject;
-import java.util.ArrayList;
-import java.util.Iterator;
+import com.firebase.client.ChildEventListener;
+import com.firebase.client.DataSnapshot;
+import com.firebase.client.Firebase;
+import com.firebase.client.FirebaseError;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.socialcampus.android.R;
 
 public class HubMessages extends AppCompatActivity {
-    ListView hubList;
-    Button backButton;
-    ArrayList<String> al = new ArrayList<>();
-    int totalHubs = 0;
-    ProgressDialog pd;
+    LinearLayout layout;
+    RelativeLayout layout_2;
+    ImageView sendButton;
+    EditText messageArea;
+    ScrollView scrollView;
+    Firebase reference1, reference2;
+    SimpleDateFormat sdf;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_hubmessages);
+        setContentView(R.layout.activity_chat);
 
-        final Intent intent = getIntent();
-        String message = intent.getStringExtra(Hub.EXTRA_MESSAGE);
+        Intent intent = getIntent();
+        String hub = intent.getStringExtra(Hub.EXTRA_MESSAGE);
+        sdf = new SimpleDateFormat("EEE, MMM d 'AT' HH:mm a");
+        layout = (LinearLayout) findViewById(R.id.layout1);
+        layout_2 = (RelativeLayout)findViewById(R.id.layout2);
+        sendButton = (ImageView)findViewById(R.id.sendButton);
+        messageArea = (EditText)findViewById(R.id.messageArea);
+        scrollView = (ScrollView)findViewById(R.id.scrollView);
+        scrollView.fullScroll(View.FOCUS_DOWN);
+        Firebase.setAndroidContext(this);
+        reference1 = new Firebase("https://socialcampus-7c0ad.firebaseio.com//hubs/"+hub);
 
-        hubList = (ListView)findViewById(R.id.hubList);
-        backButton = (Button)findViewById(R.id.backButton);
-        pd = new ProgressDialog(HubMessages.this);
-        pd.setMessage("Loading...");
-        pd.show();
-        String url = "https://socialcampus-7c0ad.firebaseio.com/hubs/"+message+".json";
-        StringRequest request = new StringRequest(Request.Method.GET, url, new Response.Listener<String>(){
+        sendButton.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onResponse(String s) {
-                doOnSuccess(s);
-            }
-        },new Response.ErrorListener(){
-            @Override
-            public void onErrorResponse(VolleyError volleyError) {
-                System.out.println("" + volleyError);
+            public void onClick(View v) {
+                String messageText = messageArea.getText().toString();
+                if(!messageText.equals("")){
+                    Map<String, String> map = new HashMap<String,String>();
+                    String currentDateandTime = sdf.format(new Date());
+                    map.put("message", messageText);
+                    map.put("user", UserDetails.username);
+                    map.put("time", currentDateandTime);
+                    reference1.push().setValue(map);
+                    messageArea.setText("");
+                }
             }
         });
-        RequestQueue rQueue = Volley.newRequestQueue(HubMessages.this);
-        rQueue.add(request);
-        /*
-        usersList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+        reference1.addChildEventListener(new ChildEventListener() {
             @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                UserDetails.chatWith = al.get(position);
-                startActivity(new Intent(Hub.this, Chat.class));
+            public void onChildAdded(DataSnapshot dataSnapshot, String s) {
+                Map map = dataSnapshot.getValue(Map.class);
+                String message = map.get("message").toString();
+                String userName = map.get("user").toString();
+                String time = map.get("time").toString();
+
+                if(userName.equals(UserDetails.username)){
+                    addMessageBox("You " , message,time, 1);
+                }
+                else{
+                    addMessageBox(userName, message,time, 2);
+                }
             }
-        });*/
+
+            @Override
+            public void onChildChanged(DataSnapshot dataSnapshot, String s) {
+
+            }
+
+            @Override
+            public void onChildRemoved(DataSnapshot dataSnapshot) {
+
+            }
+
+            @Override
+            public void onChildMoved(DataSnapshot dataSnapshot, String s) {
+
+            }
+
+            @Override
+            public void onCancelled(FirebaseError firebaseError) {
+
+            }
+        });
     }
-    public void doOnSuccess(String s){
-        try {
-            JSONObject obj = new JSONObject(s);
+    public void addMessageBox(String name,String message,String time, int type){
 
-            Iterator i = obj.keys();
-            String key = "";
+        TextView textmsg = new TextView(HubMessages.this);
+        TextView textname = new TextView(HubMessages.this);
+        TextView texttime = new TextView(HubMessages.this);
 
-            while(i.hasNext()){
-                key = i.next().toString();
-                al.add(key);
-                totalHubs++;
-            }
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        if(totalHubs <1){
-            hubList.setVisibility(View.GONE);
+        textname.setText(name);
+        textname.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        textmsg.setText(message);
+        texttime.setText(time);
+        texttime.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp2.weight = 1.0f;
+        if(type == 1) {
+            lp1.gravity = Gravity.RIGHT;
+            lp2.gravity = Gravity.RIGHT;
+            lp3.gravity = Gravity.RIGHT;
+            textmsg.setBackgroundResource(R.drawable.text_in);
         }
         else{
-            hubList.setVisibility(View.VISIBLE);
-            hubList.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, al));
+            lp1.gravity = Gravity.LEFT;
+            lp2.gravity = Gravity.LEFT;
+            lp3.gravity = Gravity.LEFT;
+            textmsg.setBackgroundResource(R.drawable.text_out);
         }
-        backButton.setVisibility(View.VISIBLE);
-        pd.dismiss();
+        textname.setLayoutParams(lp1);
+        textmsg.setLayoutParams(lp2);
+        texttime.setLayoutParams(lp3);
+        layout.addView(textname);
+        layout.addView(textmsg);
+        layout.addView(texttime);
+        scrollView.fullScroll(View.FOCUS_DOWN);
     }
 
     public void loadHubs(View view) {
         startActivity(new Intent(HubMessages.this, Hub.class));
+        finish();
     }
 }

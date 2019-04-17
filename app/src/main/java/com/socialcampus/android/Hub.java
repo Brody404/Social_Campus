@@ -95,5 +95,6 @@ public class Hub extends AppCompatActivity {
 
     public void loadUsers(View view) {
         startActivity(new Intent(Hub.this, Users.class));
+        finish();
     }
 }
