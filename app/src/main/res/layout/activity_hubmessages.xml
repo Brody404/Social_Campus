@@ -10,13 +10,6 @@
     android:paddingTop="@dimen/activity_vertical_margin"
     android:orientation="vertical"
     tools:context="com.socialcampus.android.HubMessages">
-    <Button
-        android:id="@+id/backButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:onClick="loadHubs"
-        android:text="Back" />
     <ScrollView
         android:layout_width="match_parent"
         android:layout_weight="20"
