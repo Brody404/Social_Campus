@@ -2,8 +2,11 @@ package com.socialcampus.android;
 
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.support.annotation.NonNull;
+import android.support.design.widget.BottomNavigationView;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -27,10 +30,35 @@ public class Users extends AppCompatActivity {
     int totalUsers = 0;
     ProgressDialog pd;
 
+    private BottomNavigationView.OnNavigationItemSelectedListener mOnNavigationItemSelectedListener
+            = new BottomNavigationView.OnNavigationItemSelectedListener() {
+
+        @Override
+        public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+            switch (item.getItemId()) {
+                case R.id.navigation_hubs:
+                    // goto Hubs
+                    loadHubs();
+                    return true;
+                case R.id.navigation_messages:
+                    // goto messages
+                    return true;
+                case R.id.navigation_profile:
+                    // goto profile
+                    return true;
+            }
+            return false;
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
+
+        BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
+        navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
+        navigation.setSelectedItemId(R.id.navigation_messages);
 
         usersList = (ListView)findViewById(R.id.usersList);
         noUsersText = (TextView)findViewById(R.id.noUsersText);
@@ -88,7 +116,7 @@ public class Users extends AppCompatActivity {
         pd.dismiss();
     }
 
-    public void loadHubs(View view) {
+    public void loadHubs() {
         startActivity(new Intent(Users.this, Hub.class));
         finish();
     }
