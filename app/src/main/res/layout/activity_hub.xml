@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,32 +10,15 @@
     android:paddingTop="@dimen/activity_vertical_margin"
     tools:context="com.socialcampus.android.Hub"
     android:orientation="vertical">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="51dp"
-        android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/usersButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:onClick="loadUsers"
-            android:text="Users" />
-
-        <Button
-            android:id="@+id/hubsButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Hubs" />
-    </LinearLayout>
     <Button
+        android:id="@+id/CreateHubButton"
         android:layout_width="match_parent"
         android:layout_height="60dp"
+        android:onClick="createHub"
         android:text="Create Hub"
-        android:id="@+id/CreateHubButton"
-        android:onClick="createHub"/>
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout_editor_absoluteX="16dp" />
     <include
         layout="@layout/message_area"
         android:id="@+id/messageAreaHub"
@@ -42,10 +26,25 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
         android:visibility="gone"/>
+
     <ListView
         android:id="@+id/hubList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent"
+        app:layout_constraintTop_toBottomOf="@+id/CreateHubButton"
+        tools:layout_editor_absoluteX="16dp" />
 
+    <android.support.design.widget.BottomNavigationView
+        android:id="@+id/navigation"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:background="?android:attr/windowBackground"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHorizontal_bias="0.75"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/usersList"
+        app:layout_constraintVertical_bias="0.975"
+        app:menu="@menu/navigation" />
 
-</LinearLayout>
+</android.support.constraint.ConstraintLayout>

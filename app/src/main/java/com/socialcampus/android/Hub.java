@@ -2,10 +2,13 @@ package com.socialcampus.android;
 
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.support.annotation.NonNull;
+import android.support.design.widget.BottomNavigationView;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.text.Layout;
 import android.util.Log;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,22 +46,43 @@ public class Hub extends AppCompatActivity {
     ImageView sendButton;
     EditText messageArea;
     ListView hubList;
-    Button usersButton;
-    Button hubsButton;
     View layout;
     ArrayList<String> al = new ArrayList<>();
     int totalHubs = 0;
     ProgressDialog pd;
     SimpleDateFormat sdf = new SimpleDateFormat("EEE, MMM d 'AT' HH:mm a");
 
+    private BottomNavigationView.OnNavigationItemSelectedListener mOnNavigationItemSelectedListener
+            = new BottomNavigationView.OnNavigationItemSelectedListener() {
+
+        @Override
+        public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+            switch (item.getItemId()) {
+                case R.id.navigation_hubs:
+                    // goto Hubs
+                    return true;
+                case R.id.navigation_messages:
+                    // goto messages
+                    loadUsers();
+                    return true;
+                case R.id.navigation_profile:
+                    // goto profile
+                    return true;
+            }
+            return false;
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_hub);
 
+        BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
+        navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
+        navigation.setSelectedItemId(R.id.navigation_hubs);
+
         hubList = (ListView)findViewById(R.id.hubList);
-        usersButton = (Button)findViewById(R.id.usersButton);
-        hubsButton = (Button)findViewById(R.id.hubsButton);
         pd = new ProgressDialog(Hub.this);
         pd.setMessage("Loading...");
         pd.show();
@@ -104,8 +128,6 @@ public class Hub extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        usersButton.setVisibility(View.VISIBLE);
-        hubsButton.setVisibility(View.VISIBLE);
 
         if(totalHubs <1){
             hubList.setVisibility(View.GONE);
@@ -117,7 +139,7 @@ public class Hub extends AppCompatActivity {
         pd.dismiss();
     }
 
-    public void loadUsers(View view) {
+    public void loadUsers() {
         startActivity(new Intent(Hub.this, Users.class));
         finish();
     }
