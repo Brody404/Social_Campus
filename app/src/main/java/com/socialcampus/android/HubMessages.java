@@ -3,6 +3,7 @@ package com.socialcampus.android;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -49,7 +50,6 @@ public class HubMessages extends AppCompatActivity {
         scrollView.fullScroll(View.FOCUS_DOWN);
         Firebase.setAndroidContext(this);
         reference1 = new Firebase("https://socialcampus-7c0ad.firebaseio.com//hubs/"+hub);
-
         sendButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -137,10 +137,5 @@ public class HubMessages extends AppCompatActivity {
         layout.addView(textmsg);
         layout.addView(texttime);
         scrollView.fullScroll(View.FOCUS_DOWN);
-    }
-
-    public void loadHubs(View view) {
-        startActivity(new Intent(HubMessages.this, Hub.class));
-        finish();
     }
 }

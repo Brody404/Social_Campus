@@ -4,11 +4,20 @@ import android.app.ProgressDialog;
 import android.content.Intent;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.text.Layout;
+import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ListAdapter;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -16,19 +25,31 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.firebase.client.Firebase;
+
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
 
 public class Hub extends AppCompatActivity {
+    Firebase reference1;
     public final static String EXTRA_MESSAGE = "com.ltm.ltmactionbar.MESSAGE";
+    ImageView sendButton;
+    EditText messageArea;
     ListView hubList;
     Button usersButton;
     Button hubsButton;
+    View layout;
     ArrayList<String> al = new ArrayList<>();
     int totalHubs = 0;
     ProgressDialog pd;
+    SimpleDateFormat sdf = new SimpleDateFormat("EEE, MMM d 'AT' HH:mm a");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +62,7 @@ public class Hub extends AppCompatActivity {
         pd = new ProgressDialog(Hub.this);
         pd.setMessage("Loading...");
         pd.show();
+
         String url = "https://socialcampus-7c0ad.firebaseio.com/hubs.json";
         StringRequest request = new StringRequest(Request.Method.GET, url, new Response.Listener<String>(){
             @Override
@@ -81,6 +103,10 @@ public class Hub extends AppCompatActivity {
         } catch (JSONException e) {
             e.printStackTrace();
         }
+
+        usersButton.setVisibility(View.VISIBLE);
+        hubsButton.setVisibility(View.VISIBLE);
+
         if(totalHubs <1){
             hubList.setVisibility(View.GONE);
         }
@@ -88,13 +114,45 @@ public class Hub extends AppCompatActivity {
             hubList.setVisibility(View.VISIBLE);
             hubList.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, al));
         }
-        usersButton.setVisibility(View.VISIBLE);
-        hubsButton.setVisibility(View.VISIBLE);
         pd.dismiss();
     }
 
     public void loadUsers(View view) {
         startActivity(new Intent(Hub.this, Users.class));
         finish();
+    }
+
+
+    public void createHub(View view) {
+        Firebase.setAndroidContext(this);
+        reference1 = new Firebase("https://socialcampus-7c0ad.firebaseio.com/hubs");
+        sendButton = (ImageView)findViewById(R.id.sendButton);
+        messageArea = (EditText)findViewById(R.id.messageArea);
+        layout = findViewById(R.id.messageAreaHub);
+        layout.setVisibility(View.VISIBLE);
+        sendButton.setVisibility(View.VISIBLE);
+        messageArea.setVisibility(View.VISIBLE);
+        sendButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String messageText = messageArea.getText().toString();
+                if(!messageText.equals("")){
+                    Map<String, String> map = new HashMap<String,String>();
+                    String currentDateandTime = sdf.format(new Date());
+                    map.put("message", "New Hub");
+                    map.put("user", UserDetails.username);
+                    map.put("time", currentDateandTime);
+                    reference1.child(messageText).push().setValue(map);
+                    messageArea.setText("");
+                    layout.setVisibility(View.GONE);
+                    sendButton.setVisibility(View.GONE);
+                    messageArea.setVisibility(View.GONE);
+                    // Hide keyboard
+                    InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    View view = getCurrentFocus();
+                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                    finish();
+                    startActivity(getIntent());
+        }}});
     }
 }
