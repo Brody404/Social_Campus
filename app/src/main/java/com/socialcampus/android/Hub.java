@@ -47,6 +47,7 @@ public class Hub extends AppCompatActivity {
     EditText messageArea;
     ListView hubList;
     View layout;
+    Button createButton;
     ArrayList<String> al = new ArrayList<>();
     int totalHubs = 0;
     ProgressDialog pd;
@@ -82,6 +83,7 @@ public class Hub extends AppCompatActivity {
         navigation.setOnNavigationItemSelectedListener(mOnNavigationItemSelectedListener);
         navigation.setSelectedItemId(R.id.navigation_hubs);
 
+        createButton = (Button)findViewById(R.id.CreateHubButton);
         hubList = (ListView)findViewById(R.id.hubList);
         pd = new ProgressDialog(Hub.this);
         pd.setMessage("Loading...");
@@ -127,7 +129,8 @@ public class Hub extends AppCompatActivity {
         } catch (JSONException e) {
             e.printStackTrace();
         }
-
+        if(UserDetails.admin == 1)
+            createButton.setVisibility(View.VISIBLE);
 
         if(totalHubs <1){
             hubList.setVisibility(View.GONE);

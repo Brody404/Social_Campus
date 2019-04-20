@@ -21,6 +21,10 @@ import org.json.JSONObject;
 
 import com.socialcampus.android.R;
 
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
 public class Register extends AppCompatActivity {
     EditText username, password;
     Button registerButton;
@@ -75,6 +79,7 @@ public class Register extends AppCompatActivity {
                             Firebase reference = new Firebase("https://socialcampus-7c0ad.firebaseio.com//users");
                             if(s.equals("null")) {
                                 reference.child(user).child("password").setValue(pass);
+                                reference.child(user).child("admin").setValue(0);
                                 Toast.makeText(Register.this, "Enregistrement terminé", Toast.LENGTH_LONG).show();
                             }
                             else {
@@ -83,6 +88,7 @@ public class Register extends AppCompatActivity {
 
                                     if (!obj.has(user)) {
                                         reference.child(user).child("password").setValue(pass);
+                                        reference.child(user).child("admin").setValue(0);
                                         Toast.makeText(Register.this, "Inscription réussie", Toast.LENGTH_LONG).show();
                                         Intent i = new Intent(Register.this, Login.class);
                                         startActivity(i);
