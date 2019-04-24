@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.util.Log;
 import android.util.TypedValue;
+import android.widget.Button;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,23 +32,29 @@ public class HubMessages extends AppCompatActivity {
     ImageView sendButton;
     EditText messageArea;
     ScrollView scrollView;
-    Firebase reference1, reference2;
+    Firebase reference1;
     SimpleDateFormat sdf;
+    Button deleteHub;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_chat);
+        setContentView(R.layout.activity_hubmessages);
 
         Intent intent = getIntent();
         String hub = intent.getStringExtra(Hub.EXTRA_MESSAGE);
         sdf = new SimpleDateFormat("EEE, MMM d 'AT' HH:mm a");
-        layout = (LinearLayout) findViewById(R.id.layout1);
+        deleteHub = (Button)findViewById(R.id.DeleteHubButton);
+        layout = (LinearLayout)findViewById(R.id.layout1);
         layout_2 = (RelativeLayout)findViewById(R.id.layout2);
         sendButton = (ImageView)findViewById(R.id.sendButton);
         messageArea = (EditText)findViewById(R.id.messageArea);
         scrollView = (ScrollView)findViewById(R.id.scrollView);
         scrollView.fullScroll(View.FOCUS_DOWN);
+
+        if(UserDetails.admin == 1)
+            deleteHub.setVisibility(View.VISIBLE);
+
         Firebase.setAndroidContext(this);
         reference1 = new Firebase("https://socialcampus-7c0ad.firebaseio.com//hubs/"+hub);
         sendButton.setOnClickListener(new View.OnClickListener() {
@@ -137,5 +144,16 @@ public class HubMessages extends AppCompatActivity {
         layout.addView(textmsg);
         layout.addView(texttime);
         scrollView.fullScroll(View.FOCUS_DOWN);
+    }
+
+    public void deleteHub(View view) {
+        Intent intent = getIntent();
+        Intent newIntent = new Intent(HubMessages.this,Hub.class);
+        String hub = intent.getStringExtra(Hub.EXTRA_MESSAGE);
+        Firebase.setAndroidContext(this);
+        reference1 = new Firebase("https://socialcampus-7c0ad.firebaseio.com//hubs/"+hub);
+        reference1.setValue(null);
+        startActivity(newIntent);
+        finish();
     }
 }
