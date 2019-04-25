@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.view.Gravity;
 import android.view.View;
@@ -86,6 +87,10 @@ public class HubMessages extends AppCompatActivity {
                 else{
                     addMessageBox(userName, message,time, 2);
                 }
+                // Hide keyboard
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                View view = getCurrentFocus();
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
             }
 
             @Override
